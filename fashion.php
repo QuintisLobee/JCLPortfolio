@@ -265,7 +265,7 @@ $year = date("Y");
       <a href="<?= htmlspecialchars($outfit['link']) ?>" class="row" target="_blank" rel="noopener">
         <span class="row-num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
         <?php if (!empty($outfit['image'])): ?>
-          <img class="fit-img" src="<?= htmlspecialchars($outfit['image']) ?>" alt="<?= htmlspecialchars($outfit['title']) ?>" loading="lazy">
+          <img class="fit-img" src="<?= htmlspecialchars($outfit['image']) ?>" alt="<?= htmlspecialchars($outfit['title']) ?>" width="1200" height="1600" loading="lazy">
         <?php else: ?>
           <span class="fit-img fit-img-empty" aria-hidden="true"></span>
         <?php endif; ?>

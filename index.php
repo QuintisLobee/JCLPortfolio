@@ -29,28 +29,38 @@ $career = [
     ["period" => "Upcoming", "role" => "Student — Music & Technology", "place" => "HKU, Utrecht", "description" => "Looking to join the HKU to study Music & Technology — combining code with music."],
 ];
 
+// "link":  where the track row links to (SoundCloud / YouTube / Spotify)
+// "embed": SoundCloud track page URL — renders a playable embed under the row.
+//          Works with secret/unlisted links. Leave "" to skip the embed.
 $tracks = [
     [
         "title"       => "TODO — Track 1",
         "description" => "Genre, vibe and what you did on it, in one or two sentences.",
         "tags"        => ["TODO — genre"],
         "link"        => "TODO — SoundCloud / YouTube / Spotify link",
+        "embed"       => "",
     ],
     [
         "title"       => "TODO — Track 2",
         "description" => "Genre, vibe and what you did on it, in one or two sentences.",
         "tags"        => ["TODO — genre"],
         "link"        => "TODO — SoundCloud / YouTube / Spotify link",
+        "embed"       => "",
     ],
     [
         "title"       => "TODO — Track 3",
         "description" => "Genre, vibe and what you did on it, in one or two sentences.",
         "tags"        => ["TODO — genre"],
         "link"        => "TODO — SoundCloud / YouTube / Spotify link",
+        "embed"       => "",
     ],
 ];
 
 $marquee_items = ["JCL", "Music", "Fashion", "Beats", "Sound design", "Tech"];
+
+// Hide the Music section (and its nav link) until real tracks are filled in
+// above — set to true once the $tracks slots are no longer TODO.
+$show_music = false;
 
 $year = date("Y");
 ?>
@@ -138,6 +148,8 @@ $year = date("Y");
     }
     .nav-links a { color: var(--muted); transition: color var(--transition); }
     .nav-links a:hover { color: var(--text); }
+
+    .nav-toggle { display: none; }
 
     /* ── Hero ─────────────────────────────────────────────────── */
     #hero {
@@ -384,6 +396,25 @@ $year = date("Y");
     .project-arrow { font-size: 1.4rem; text-align: right; transition: transform var(--transition); }
     a.row:hover .project-arrow { transform: translateX(6px); }
 
+    /* ── Track embed (SoundCloud player under a track row) ─────── */
+    .track-embed {
+      width: 100%; height: 120px;
+      border: 0; border-bottom: 1px solid var(--border);
+      display: block;
+      background: var(--surface);
+    }
+
+    .section-more { margin-top: 2.2rem; }
+    .section-more a {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color var(--transition);
+    }
+    .section-more a:hover { color: var(--text); }
+
     /* ── Contact ──────────────────────────────────────────────── */
     #contact { text-align: center; padding-bottom: 8rem; }
     .contact-email {
@@ -447,8 +478,44 @@ $year = date("Y");
 
     /* ── Responsive ───────────────────────────────────────────── */
     @media (max-width: 900px) {
-      nav { padding: 1.1rem 1.5rem; }
-      .nav-links { gap: 1.2rem; }
+      nav { padding: 1.1rem 1.5rem; gap: 1rem; }
+
+      .nav-toggle {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        width: 40px; height: 40px;
+        padding: 9px;
+        background: none;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .nav-toggle span {
+        display: block;
+        height: 1px; width: 100%;
+        background: var(--text);
+        transition: transform var(--transition);
+      }
+      .nav-toggle.open span:nth-child(1) { transform: translateY(3.5px) rotate(45deg); }
+      .nav-toggle.open span:nth-child(2) { transform: translateY(-3.5px) rotate(-45deg); }
+
+      .nav-links {
+        position: absolute;
+        top: 100%; left: 0; right: 0;
+        display: none;
+        flex-direction: column;
+        gap: 0;
+        padding: 0.4rem 1.5rem 1.2rem;
+        background: rgba(10, 10, 10, 0.97);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li { border-bottom: 1px solid var(--border); }
+      .nav-links li:last-child { border-bottom: 0; }
+      .nav-links a { display: block; padding: 0.9rem 0; font-size: 0.78rem; }
+
       section { padding: 5rem 1.5rem; }
       .about-grid { grid-template-columns: 1fr; gap: 3rem; }
       .career-row { grid-template-columns: 1fr; gap: 0.3rem; }
@@ -471,15 +538,20 @@ $year = date("Y");
 <!-- ── Navigation ─────────────────────────────────────────────── -->
 <nav>
   <a class="nav-logo" href="index.php"><img class="nav-logo-img" src="logo.svg" alt="JCL"></a>
-  <ul class="nav-links">
+  <ul class="nav-links" id="nav-links">
     <li><a href="#about">About</a></li>
     <li><a href="#motivation">Why HKU</a></li>
     <li><a href="#passions">Passions</a></li>
     <li><a href="fashion.php">Fashion</a></li>
+    <?php if ($show_music): ?>
     <li><a href="#music">Music</a></li>
+    <?php endif; ?>
     <li><a href="demo.php">Demos</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+    <span></span><span></span>
+  </button>
 </nav>
 
 <!-- ── Hero ───────────────────────────────────────────────────── -->
@@ -494,7 +566,7 @@ $year = date("Y");
     <?php endif; ?>
   </h1>
   <p class="hero-tagline"><?= htmlspecialchars($tagline) ?></p>
-  <a href="#music" class="hero-cta">Listen ↓</a>
+  <a href="<?= $show_music ? '#music' : 'demo.php' ?>" class="hero-cta"><?= $show_music ? 'Listen ↓' : 'WIP ↓' ?></a>
   <span class="scroll-hint">scroll</span>
 </header>
 
@@ -598,6 +670,7 @@ $year = date("Y");
 </div>
 
 <!-- ── Work ───────────────────────────────────────────────────── -->
+<?php if ($show_music): ?>
 <section id="music">
   <div class="bg-word" data-slide="100" aria-hidden="true">Music</div>
   <div class="section-inner">
@@ -607,23 +680,31 @@ $year = date("Y");
     </div>
     <div class="rows reveal">
       <?php foreach ($tracks as $i => $track): ?>
-        <a href="<?= htmlspecialchars($track['link']) ?>" class="row project-row" target="_blank" rel="noopener">
-          <span class="row-num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
-          <span class="project-main">
-            <span class="row-title"><?= htmlspecialchars($track['title']) ?></span>
-            <span class="row-desc"><?= htmlspecialchars($track['description']) ?></span>
-          </span>
-          <span class="project-tags">
-            <?php foreach ($track['tags'] as $tag): ?>
-              <span class="project-tag"><?= htmlspecialchars($tag) ?></span>
-            <?php endforeach; ?>
-          </span>
-          <span class="project-arrow">→</span>
-        </a>
+        <div class="track">
+          <a href="<?= htmlspecialchars($track['link']) ?>" class="row project-row" target="_blank" rel="noopener">
+            <span class="row-num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
+            <span class="project-main">
+              <span class="row-title"><?= htmlspecialchars($track['title']) ?></span>
+              <span class="row-desc"><?= htmlspecialchars($track['description']) ?></span>
+            </span>
+            <span class="project-tags">
+              <?php foreach ($track['tags'] as $tag): ?>
+                <span class="project-tag"><?= htmlspecialchars($tag) ?></span>
+              <?php endforeach; ?>
+            </span>
+            <span class="project-arrow">→</span>
+          </a>
+          <?php if (!empty($track['embed'])): ?>
+            <?php $embed_src = 'https://w.soundcloud.com/player/?url=' . urlencode($track['embed']) . '&color=%23f4f4f2&hide_related=true&show_comments=false&show_user=false&show_reposts=false&visual=false'; ?>
+            <iframe class="track-embed" src="<?= htmlspecialchars($embed_src) ?>" title="<?= htmlspecialchars($track['title']) ?> — player" loading="lazy" scrolling="no" frameborder="no" allow="autoplay"></iframe>
+          <?php endif; ?>
+        </div>
       <?php endforeach; ?>
     </div>
+    <p class="section-more reveal"><a href="demo.php">→ works in progress &amp; experiments</a></p>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- ── Contact ────────────────────────────────────────────────── -->
 <section id="contact">
@@ -646,6 +727,20 @@ $year = date("Y");
 </footer>
 
 <script>
+  // Mobile nav toggle
+  const navToggle = document.getElementById('nav-toggle');
+  const navLinks = document.getElementById('nav-links');
+  navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
+
   // Reveal sections on scroll
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(e => {
