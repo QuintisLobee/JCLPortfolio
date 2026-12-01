@@ -116,8 +116,8 @@ $year = date("Y");
     /* theme-matched scrollbar */
     ::-webkit-scrollbar { width: 10px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 2px solid var(--bg); border-radius: 5px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 2px solid var(--bg); border-radius: 5px; transition: background var(--transition); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text); }
     html { scrollbar-width: thin; scrollbar-color: #2a2a2a var(--bg); }
 
     /* film grain overlay */
