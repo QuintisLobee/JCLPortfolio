@@ -62,6 +62,7 @@ $year = date("Y");
       --sans:      'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
       --mono:      'DM Mono', 'Courier New', monospace;
       --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      --glow: rgba(244, 244, 242, 0.35);
     }
 
     html { scroll-behavior: smooth; }
@@ -89,7 +90,8 @@ $year = date("Y");
       backdrop-filter: blur(12px);
     }
     .nav-logo { display: flex; align-items: center; gap: 0.6rem; font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
-    .nav-logo-img { height: 34px; width: auto; display: block; }
+    .nav-logo-img { height: 34px; width: auto; display: block; transition: filter var(--transition); }
+    .nav-logo:hover .nav-logo-img { filter: drop-shadow(0 0 10px rgba(244, 244, 242, 0.55)); }
     .nav-back {
       font-family: var(--mono);
       font-size: 0.72rem;
@@ -124,6 +126,7 @@ $year = date("Y");
       pointer-events: none;
       z-index: 0;
       will-change: transform;
+      text-shadow: 0 0 60px rgba(244, 244, 242, 0.05);
     }
     .head-inner { position: relative; z-index: 1; }
     .section-label {
@@ -141,7 +144,7 @@ $year = date("Y");
       line-height: 1.05;
       margin-bottom: 1.5rem;
     }
-    h1 .outline { color: transparent; -webkit-text-stroke: 1.2px var(--text); }
+    h1 .outline { color: transparent; -webkit-text-stroke: 1.2px var(--text); text-shadow: 0 0 22px rgba(244, 244, 242, 0.18); }
     .head-note { color: var(--muted); max-width: 520px; font-size: 0.95rem; }
 
     .marquee {

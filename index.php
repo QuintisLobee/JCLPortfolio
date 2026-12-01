@@ -96,6 +96,7 @@ $year = date("Y");
       --sans:      'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
       --mono:      'DM Mono', 'Courier New', monospace;
       --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      --glow: rgba(244, 244, 242, 0.35);
     }
 
     html { scroll-behavior: smooth; }
@@ -135,7 +136,8 @@ $year = date("Y");
       letter-spacing: 0.2em;
       text-transform: uppercase;
     }
-    .nav-logo-img { height: 34px; width: auto; display: block; }
+    .nav-logo-img { height: 34px; width: auto; display: block; transition: filter var(--transition); }
+    .nav-logo:hover .nav-logo-img { filter: drop-shadow(0 0 10px rgba(244, 244, 242, 0.55)); }
 
     .nav-links {
       display: flex;
@@ -180,6 +182,7 @@ $year = date("Y");
       line-height: 0.95;
       letter-spacing: -0.03em;
       text-transform: uppercase;
+      text-shadow: 0 0 80px rgba(244, 244, 242, 0.14);
       animation: fadeUp 1s 0.1s ease both;
     }
     .hero-name .line { display: block; }
@@ -218,7 +221,7 @@ $year = date("Y");
       transition: background var(--transition), color var(--transition);
       animation: fadeUp 1s 0.4s ease both;
     }
-    .hero-cta:hover { background: var(--text); color: var(--bg); }
+    .hero-cta:hover { background: var(--text); color: var(--bg); box-shadow: 0 0 28px var(--glow); }
 
     .scroll-hint {
       position: absolute;
@@ -286,6 +289,7 @@ $year = date("Y");
       pointer-events: none;
       z-index: 0;
       will-change: transform;
+      text-shadow: 0 0 60px rgba(244, 244, 242, 0.05);
     }
 
     .section-inner { position: relative; z-index: 1; }
@@ -306,7 +310,7 @@ $year = date("Y");
       line-height: 1.05;
       margin-bottom: 3.5rem;
     }
-    .section-title .outline { color: transparent; -webkit-text-stroke: 1.2px var(--text); }
+    .section-title .outline { color: transparent; -webkit-text-stroke: 1.2px var(--text); text-shadow: 0 0 22px rgba(244, 244, 242, 0.18); }
 
     /* ── About ────────────────────────────────────────────────── */
     .about-grid {
@@ -334,7 +338,7 @@ $year = date("Y");
       color: var(--muted);
       transition: background var(--transition), color var(--transition), border-color var(--transition);
     }
-    .skill-tag:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .skill-tag:hover { background: var(--text); color: var(--bg); border-color: var(--text); box-shadow: 0 0 16px rgba(244, 244, 242, 0.25); }
 
     /* ── Career (simple list) ─────────────────────────────────── */
     .career { margin-top: 4.5rem; }
@@ -402,6 +406,7 @@ $year = date("Y");
       border: 0; border-bottom: 1px solid var(--border);
       display: block;
       background: var(--surface);
+      box-shadow: 0 0 20px rgba(244, 244, 242, 0.05);
     }
 
     .section-more { margin-top: 2.2rem; }
@@ -427,7 +432,7 @@ $year = date("Y");
       margin-bottom: 3rem;
       transition: border-color var(--transition);
     }
-    .contact-email:hover { border-color: var(--text); }
+    .contact-email:hover { border-color: var(--text); text-shadow: 0 0 24px rgba(244, 244, 242, 0.35); }
 
     .social-links {
       display: flex;
