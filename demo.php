@@ -159,7 +159,6 @@ $year = date("Y");
       pointer-events: none;
       z-index: 0;
       will-change: transform;
-      text-shadow: 0 0 60px rgba(244, 244, 242, 0.05);
     }
     .head-inner { position: relative; z-index: 1; }
     .section-label {
