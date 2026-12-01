@@ -94,6 +94,15 @@ $year = date("Y");
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
+    /* vignette */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      z-index: 150;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.4) 100%);
+    }
+
     /* scroll progress bar */
     #progress {
       position: fixed; top: 0; left: 0;
@@ -163,6 +172,13 @@ $year = date("Y");
       color: var(--muted);
       margin-bottom: 1rem;
     }
+    .section-label::after {
+      content: '▮';
+      margin-left: 0.5em;
+      color: var(--muted);
+      animation: blink 1.2s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
     h1 {
       font-size: clamp(2.4rem, 6vw, 5rem);
       font-weight: 500;
@@ -318,6 +334,23 @@ $year = date("Y");
 </footer>
 
 <script>
+  // Scroll-velocity marquee (CSS animation stays as no-JS fallback)
+  const tracks = document.querySelectorAll('.marquee-track');
+  if (tracks.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    tracks.forEach(t => { t.style.animation = 'none'; });
+    let lastY = window.scrollY, vel = 0, off = 0;
+    (function tick() {
+      const y = window.scrollY;
+      vel = vel * 0.9 + (y - lastY) * 0.1;
+      lastY = y;
+      const half = tracks[0].scrollWidth / 2;
+      off -= 0.6 + Math.min(Math.abs(vel) * 0.2, 8);
+      if (half > 0 && off <= -half) off += half;
+      tracks.forEach(t => { t.style.transform = 'translateX(' + off + 'px)'; });
+      requestAnimationFrame(tick);
+    })();
+  }
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (e.isIntersecting) {
