@@ -75,6 +75,32 @@ $year = date("Y");
     a { color: inherit; text-decoration: none; }
     ::selection { background: var(--text); color: var(--bg); }
 
+    /* theme-matched scrollbar */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 2px solid var(--bg); border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+    html { scrollbar-width: thin; scrollbar-color: #2a2a2a var(--bg); }
+
+    /* film grain overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* scroll progress bar */
+    #progress {
+      position: fixed; top: 0; left: 0;
+      height: 2px; width: 0;
+      background: var(--text);
+      box-shadow: 0 0 8px var(--glow);
+      z-index: 300;
+    }
+
     nav {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -160,6 +186,7 @@ $year = date("Y");
       padding-right: 3rem;
     }
     .marquee-track span.outline { color: transparent; -webkit-text-stroke: 1px var(--muted); }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
 
     section { padding: 5rem 4rem 7rem; max-width: 1200px; margin: 0 auto; }
 
@@ -224,6 +251,8 @@ $year = date("Y");
 </head>
 <body>
 
+<div id="progress"></div>
+
 <nav>
   <a class="nav-logo" href="index.php"><img class="nav-logo-img" src="logo.svg" alt="JCL"><span>— demos</span></a>
   <a class="nav-back" href="index.php">← back to site</a>
@@ -281,8 +310,13 @@ $year = date("Y");
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
   const sliders = document.querySelectorAll('[data-slide]');
+  const progressEl = document.getElementById('progress');
   function update() {
     const vh = window.innerHeight;
+    if (progressEl) {
+      const max = document.documentElement.scrollHeight - vh;
+      progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    }
     sliders.forEach(el => {
       const r = el.getBoundingClientRect();
       let p = (vh - r.top) / (vh + r.height);

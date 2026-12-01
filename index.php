@@ -113,6 +113,32 @@ $year = date("Y");
     a { color: inherit; text-decoration: none; }
     ::selection { background: var(--text); color: var(--bg); }
 
+    /* theme-matched scrollbar */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 2px solid var(--bg); border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+    html { scrollbar-width: thin; scrollbar-color: #2a2a2a var(--bg); }
+
+    /* film grain overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* scroll progress bar */
+    #progress {
+      position: fixed; top: 0; left: 0;
+      height: 2px; width: 0;
+      background: var(--text);
+      box-shadow: 0 0 8px var(--glow);
+      z-index: 300;
+    }
+
     /* ── Nav ──────────────────────────────────────────────────── */
     nav {
       position: fixed;
@@ -148,8 +174,18 @@ $year = date("Y");
       letter-spacing: 0.15em;
       text-transform: uppercase;
     }
-    .nav-links a { color: var(--muted); transition: color var(--transition); }
+    .nav-links a { position: relative; color: var(--muted); transition: color var(--transition); }
+    .nav-links a::after {
+      content: '';
+      position: absolute; left: 0; bottom: -4px;
+      width: 100%; height: 1px;
+      background: var(--text);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
     .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
 
     .nav-toggle { display: none; }
 
@@ -265,6 +301,7 @@ $year = date("Y");
       padding-right: 3rem;
     }
     .marquee-track span.outline { color: transparent; -webkit-text-stroke: 1px var(--muted); }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
 
     /* ── Sections ─────────────────────────────────────────────── */
     section {
@@ -520,6 +557,7 @@ $year = date("Y");
       .nav-links li { border-bottom: 1px solid var(--border); }
       .nav-links li:last-child { border-bottom: 0; }
       .nav-links a { display: block; padding: 0.9rem 0; font-size: 0.78rem; }
+      .nav-links a::after { display: none; }
 
       section { padding: 5rem 1.5rem; }
       .about-grid { grid-template-columns: 1fr; gap: 3rem; }
@@ -539,6 +577,8 @@ $year = date("Y");
   </noscript>
 </head>
 <body>
+
+<div id="progress"></div>
 
 <!-- ── Navigation ─────────────────────────────────────────────── -->
 <nav>
@@ -735,6 +775,7 @@ $year = date("Y");
   // Mobile nav toggle
   const navToggle = document.getElementById('nav-toggle');
   const navLinks = document.getElementById('nav-links');
+  const progressEl = document.getElementById('progress');
   navToggle.addEventListener('click', () => {
     const open = navLinks.classList.toggle('open');
     navToggle.classList.toggle('open', open);
@@ -779,6 +820,11 @@ $year = date("Y");
 
   function update() {
     const vh = window.innerHeight;
+
+    if (progressEl) {
+      const max = document.documentElement.scrollHeight - vh;
+      progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    }
 
     wordBlocks.forEach(block => {
       const r = block.el.getBoundingClientRect();
