@@ -89,6 +89,7 @@ $year = date("Y");
     :root {
       --bg:        #0a0a0a;
       --surface:   #101010;
+      --accent:    #f4f4f2;
       --border:    #232323;
       --text:      #f4f4f2;
       --muted:     #7d7d7d;
@@ -111,6 +112,7 @@ $year = date("Y");
     }
 
     a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     ::selection { background: var(--text); color: var(--bg); }
 
     /* theme-matched scrollbar */
@@ -120,14 +122,109 @@ $year = date("Y");
     ::-webkit-scrollbar-thumb:hover { background: var(--text); }
     html { scrollbar-width: thin; scrollbar-color: #2a2a2a var(--bg); }
 
+    /* custom scrollbar (JS replaces the native one on desktop; rules above stay as no-JS fallback) */
+    html.custom-scrollbar { scrollbar-width: none; }
+    html.custom-scrollbar::-webkit-scrollbar { width: 0; display: none; }
+    #scrollbar { position: fixed; top: 0; right: 0; width: 10px; height: 100vh; z-index: 250; }
+    #scrollbar .sb-thumb {
+      position: absolute; top: 0; right: 0;
+      width: 10px; height: 80px;
+      border-radius: 5px;
+      background: #2a2a2a;
+      transition: background var(--transition);
+    }
+    #scrollbar:hover .sb-thumb { background: var(--text); }
+
+    /* custom cursor (enabled via JS on fine pointers only) */
+    html.custom-cursor, html.custom-cursor a, html.custom-cursor button { cursor: none; }
+    #cursor-dot, #cursor-ring {
+      position: fixed; top: 0; left: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 400;
+      display: none;
+    }
+    html.custom-cursor #cursor-dot { display: block; }
+    html.custom-cursor #cursor-ring { display: flex; }
+    #cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      transition: opacity 0.2s ease;
+    }
+    #cursor-ring {
+      width: 34px; height: 34px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--accent);
+      opacity: 0.55;
+      transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+    }
+    #cursor-ring.hovering { width: 58px; height: 58px; opacity: 1; }
+    #cursor-ring.labeled {
+      width: 76px; height: 76px;
+      opacity: 1;
+      background: rgba(10, 10, 10, 0.85);
+    }
+    #cursor-ring.clicking { width: 22px; height: 22px; opacity: 0.9; }
+    #cursor-label {
+      font-family: var(--mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    #cursor-ring.labeled #cursor-label { opacity: 1; }
+    html.cursor-off #cursor-dot, html.cursor-off #cursor-ring { opacity: 0; }
+
+    /* intro loader */
+    #loader {
+      position: fixed; inset: 0;
+      z-index: 1000;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    #loader.done { transform: translateY(-100%); }
+    .loader-text {
+      font-family: var(--mono);
+      font-size: 1rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+    }
+    .loader-text::after {
+      content: '▮';
+      margin-left: 0.5em;
+      color: var(--accent);
+      animation: blink 1.2s steps(1) infinite;
+    }
+
     /* film grain overlay */
     body::after {
       content: '';
-      position: fixed; inset: 0;
+      position: fixed; top: -100%; left: -100%;
+      width: 300%; height: 300%;
       z-index: 200;
       pointer-events: none;
-      opacity: 0.04;
+      opacity: 0.05;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainShift 0.9s steps(6) infinite;
+    }
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      20%      { transform: translate(-3%, 2%); }
+      40%      { transform: translate(2%, -3%); }
+      60%      { transform: translate(-2%, -2%); }
+      80%      { transform: translate(3%, 3%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::after { animation: none; }
+      #loader { transition: none; }
     }
 
     /* vignette */
@@ -143,8 +240,8 @@ $year = date("Y");
     #progress {
       position: fixed; top: 0; left: 0;
       height: 2px; width: 0;
-      background: var(--text);
-      box-shadow: 0 0 8px var(--glow);
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
       z-index: 300;
     }
 
@@ -188,7 +285,7 @@ $year = date("Y");
       content: '';
       position: absolute; left: 0; bottom: -4px;
       width: 100%; height: 1px;
-      background: var(--text);
+      background: var(--accent);
       transform: scaleX(0);
       transform-origin: left;
       transition: transform var(--transition);
@@ -246,7 +343,7 @@ $year = date("Y");
       font-size: 40vw;
       -webkit-text-stroke: 1px #262626;
     }
-    #hero > *:not(.hero-bg):not(.scroll-hint) { position: relative; z-index: 1; }
+    #hero > *:not(.hero-bg):not(.scroll-hint):not(.eq) { position: relative; z-index: 1; }
 
     .hero-tagline {
       color: var(--muted);
@@ -288,6 +385,31 @@ $year = date("Y");
       background: var(--muted);
       transform-origin: top;
       animation: drop 1.8s ease-in-out infinite;
+    }
+
+    /* hero equalizer bars */
+    .eq {
+      position: absolute;
+      bottom: 6.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 34px;
+      opacity: 0.55;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .eq span {
+      width: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transform-origin: bottom;
+      animation: eqBounce 1s ease-in-out infinite alternate;
+    }
+    @keyframes eqBounce {
+      from { transform: scaleY(0.15); }
+      to   { transform: scaleY(1); }
     }
 
     /* ── Marquee (scrolling text strip) ───────────────────────── */
@@ -350,7 +472,7 @@ $year = date("Y");
     .section-label::after {
       content: '▮';
       margin-left: 0.5em;
-      color: var(--muted);
+      color: var(--accent);
       animation: blink 1.2s steps(1) infinite;
     }
     @keyframes blink { 50% { opacity: 0; } }
@@ -417,14 +539,27 @@ $year = date("Y");
     /* ── Rows (passions & projects) ───────────────────────────── */
     .rows { border-top: 1px solid var(--border); }
     .row {
+      position: relative;
+      overflow: hidden;
       display: grid;
       gap: 2rem;
       align-items: center;
       padding: 2.2rem 1rem;
       border-bottom: 1px solid var(--border);
-      transition: background var(--transition), color var(--transition);
+      transition: color var(--transition);
     }
-    a.row:hover, .row.link:hover { background: var(--text); color: var(--bg); }
+    .row::before {
+      content: '';
+      position: absolute; inset: 0;
+      z-index: 0;
+      background: var(--text);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .row > * { position: relative; z-index: 1; }
+    a.row:hover::before, .row.link:hover::before { transform: scaleX(1); }
+    a.row:hover, .row.link:hover { color: var(--bg); }
 
     .row-num { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); transition: color var(--transition); }
     .row-title { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 500; letter-spacing: -0.01em; }
@@ -455,10 +590,12 @@ $year = date("Y");
     /* ── Track embed (SoundCloud player under a track row) ─────── */
     .track-embed {
       width: 100%; height: 120px;
-      border: 0; border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border);
+      border-radius: 6px;
       display: block;
       background: var(--surface);
-      box-shadow: 0 0 20px rgba(244, 244, 242, 0.05);
+      box-shadow: 0 0 24px rgba(244, 244, 242, 0.08);
+      margin-bottom: 0.5rem;
     }
 
     .section-more { margin-top: 2.2rem; }
@@ -579,6 +716,7 @@ $year = date("Y");
       .career-row { grid-template-columns: 1fr; gap: 0.3rem; }
       .passion-row, .project-row { grid-template-columns: 1fr; gap: 0.6rem; padding: 1.8rem 0.5rem; }
       .project-arrow { display: none; }
+      #scrollbar { display: none; }
       .bg-word { font-size: 34vw; }
       footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 2rem 1.5rem; }
     }
@@ -588,12 +726,18 @@ $year = date("Y");
     <style>
       .reveal { opacity: 1 !important; transform: none !important; }
       .about-text .w { color: var(--text) !important; }
+      #loader { display: none !important; }
     </style>
   </noscript>
 </head>
 <body>
 
+<div id="loader"><span class="loader-text">JCL</span></div>
+
 <div id="progress"></div>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"><span id="cursor-label"></span></div>
+<div id="scrollbar"><div class="sb-thumb"></div></div>
 
 <!-- ── Navigation ─────────────────────────────────────────────── -->
 <nav>
@@ -626,7 +770,8 @@ $year = date("Y");
     <?php endif; ?>
   </h1>
   <p class="hero-tagline"><?= htmlspecialchars($tagline) ?></p>
-  <a href="<?= $show_music ? '#music' : 'demo.php' ?>" class="hero-cta"><?= $show_music ? 'Listen ↓' : 'WIP ↓' ?></a>
+  <a href="<?= $show_music ? '#music' : 'demo.php' ?>" class="hero-cta" data-cursor="go"><?= $show_music ? 'Listen ↓' : 'WIP ↓' ?></a>
+  <div class="eq" id="eq" aria-hidden="true"></div>
   <span class="scroll-hint">scroll</span>
 </header>
 
@@ -741,7 +886,7 @@ $year = date("Y");
     <div class="rows reveal">
       <?php foreach ($tracks as $i => $track): ?>
         <div class="track">
-          <a href="<?= htmlspecialchars($track['link']) ?>" class="row project-row" target="_blank" rel="noopener">
+          <a href="<?= htmlspecialchars($track['link']) ?>" class="row project-row" target="_blank" rel="noopener" data-cursor="open">
             <span class="row-num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
             <span class="project-main">
               <span class="row-title"><?= htmlspecialchars($track['title']) ?></span>
@@ -772,7 +917,7 @@ $year = date("Y");
   <div class="section-inner reveal">
     <p class="section-label">// 05 — Contact</p>
     <h2 class="section-title">Let's work<br><span class="outline">together.</span></h2>
-    <a href="mailto:<?= htmlspecialchars($email) ?>" class="contact-email"><?= htmlspecialchars($email) ?></a>
+    <a href="mailto:<?= htmlspecialchars($email) ?>" class="contact-email" data-cursor="mail"><?= htmlspecialchars($email) ?></a>
     <div class="social-links">
       <a href="<?= htmlspecialchars($linkedin) ?>" target="_blank" rel="noopener">LinkedIn</a>
       <a href="<?= htmlspecialchars($instagram) ?>" target="_blank" rel="noopener">Instagram</a>
@@ -791,6 +936,21 @@ $year = date("Y");
   const navToggle = document.getElementById('nav-toggle');
   const navLinks = document.getElementById('nav-links');
   const progressEl = document.getElementById('progress');
+
+  // Custom scrollbar (desktop only — mobile keeps touch/overlay scrolling)
+  const sbThumb = document.querySelector('#scrollbar .sb-thumb');
+  if (sbThumb && window.matchMedia('(min-width: 901px)').matches) {
+    document.documentElement.classList.add('custom-scrollbar');
+  }
+  function sbUpdate() {
+    if (!sbThumb) return;
+    const doc = document.documentElement;
+    const vh = window.innerHeight;
+    const max = doc.scrollHeight - vh;
+    const h = max > 0 ? Math.max(48, vh * (vh / doc.scrollHeight)) : vh;
+    sbThumb.style.height = h + 'px';
+    sbThumb.style.top = (max > 0 ? (window.scrollY / max) * (vh - h) : 0) + 'px';
+  }
   navToggle.addEventListener('click', () => {
     const open = navLinks.classList.toggle('open');
     navToggle.classList.toggle('open', open);
@@ -814,9 +974,81 @@ $year = date("Y");
       const half = tracks[0].scrollWidth / 2;
       off -= 0.6 + Math.min(Math.abs(vel) * 0.2, 8);
       if (half > 0 && off <= -half) off += half;
-      tracks.forEach(t => { t.style.transform = 'translateX(' + off + 'px)'; });
+      const skew = Math.max(-8, Math.min(8, vel * 0.4));
+      tracks.forEach(t => { t.style.transform = 'translateX(' + off + 'px) skewX(' + skew + 'deg)'; });
       requestAnimationFrame(tick);
     })();
+  }
+
+  // Intro loader — wipe away shortly after load
+  const loader = document.getElementById('loader');
+  if (loader) {
+    document.body.style.overflow = 'hidden';
+    const dismissLoader = () => {
+      loader.classList.add('done');
+      document.body.style.overflow = '';
+      setTimeout(() => loader.remove(), 900);
+    };
+    if (document.readyState === 'complete') setTimeout(dismissLoader, 400);
+    else window.addEventListener('load', () => setTimeout(dismissLoader, 400));
+  }
+
+  // Custom cursor — dot follows instantly, ring trails/stretches with speed
+  // (trailing disabled under reduced motion), label over data-cursor elements, click pulse
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.documentElement.classList.add('custom-cursor');
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    const label = document.getElementById('cursor-label');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my;
+    window.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px';
+      dot.style.top = my + 'px';
+      if (reduceMotion) {
+        ring.style.left = mx + 'px';
+        ring.style.top = my + 'px';
+      }
+    }, { passive: true });
+    if (!reduceMotion) {
+      (function cursorTick() {
+        const dx = mx - rx, dy = my - ry;
+        rx += dx * 0.18;
+        ry += dy * 0.18;
+        ring.style.left = rx + 'px';
+        ring.style.top = ry + 'px';
+        const speed = Math.min(Math.sqrt(dx * dx + dy * dy), 40);
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        const stretch = 1 + speed * 0.006;
+        ring.style.transform = 'translate(-50%, -50%) rotate(' + ang + 'deg) scale(' + stretch + ', ' + (2 - stretch) + ')';
+        requestAnimationFrame(cursorTick);
+      })();
+    }
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        const text = el.getAttribute('data-cursor');
+        if (text) {
+          label.textContent = text;
+          ring.classList.add('labeled');
+          ring.classList.remove('hovering');
+        } else {
+          ring.classList.add('hovering');
+          ring.classList.remove('labeled');
+        }
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.classList.remove('hovering');
+        ring.classList.remove('labeled');
+      });
+    });
+    window.addEventListener('mousedown', () => ring.classList.add('clicking'));
+    window.addEventListener('mouseup', () => ring.classList.remove('clicking'));
+    // hide when the pointer leaves the window or enters an iframe (e.g. SoundCloud player)
+    document.addEventListener('mouseleave', () => document.documentElement.classList.add('cursor-off'));
+    document.addEventListener('mouseenter', () => document.documentElement.classList.remove('cursor-off'));
+    window.addEventListener('blur', () => document.documentElement.classList.add('cursor-off'));
+    window.addEventListener('focus', () => document.documentElement.classList.remove('cursor-off'));
   }
 
   // Reveal sections on scroll
@@ -857,6 +1089,7 @@ $year = date("Y");
       const max = document.documentElement.scrollHeight - vh;
       progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
     }
+    sbUpdate();
 
     wordBlocks.forEach(block => {
       const r = block.el.getBoundingClientRect();
@@ -887,6 +1120,34 @@ $year = date("Y");
   }, { passive: true });
   window.addEventListener('resize', update);
   update();
+
+  // Hero: background word drifts away from the mouse
+  const heroBg = document.querySelector('.hero-bg');
+  if (heroBg && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    window.addEventListener('mousemove', e => {
+      tx = (e.clientX / window.innerWidth - 0.5) * -30;
+      ty = (e.clientY / window.innerHeight - 0.5) * -18;
+    }, { passive: true });
+    (function heroTick() {
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      heroBg.style.transform = 'translate(' + cx + 'px, ' + cy + 'px)';
+      requestAnimationFrame(heroTick);
+    })();
+  }
+
+  // Hero: equalizer bars (populated here so markup stays clean)
+  const eq = document.getElementById('eq');
+  if (eq && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 28; i++) {
+      const bar = document.createElement('span');
+      bar.style.height = (10 + Math.random() * 24) + 'px';
+      bar.style.animationDuration = (0.6 + Math.random() * 0.9) + 's';
+      bar.style.animationDelay = (-Math.random() * 1.5) + 's';
+      eq.appendChild(bar);
+    }
+  }
 </script>
 
 </body>

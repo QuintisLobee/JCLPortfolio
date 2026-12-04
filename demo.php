@@ -54,6 +54,7 @@ $year = date("Y");
 
     :root {
       --bg:        #0a0a0a;
+      --accent:    #f4f4f2;
       --border:    #232323;
       --text:      #f4f4f2;
       --muted:     #7d7d7d;
@@ -73,6 +74,7 @@ $year = date("Y");
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     ::selection { background: var(--text); color: var(--bg); }
 
     /* theme-matched scrollbar */
@@ -82,14 +84,109 @@ $year = date("Y");
     ::-webkit-scrollbar-thumb:hover { background: var(--text); }
     html { scrollbar-width: thin; scrollbar-color: #2a2a2a var(--bg); }
 
+    /* custom scrollbar (JS replaces the native one on desktop; rules above stay as no-JS fallback) */
+    html.custom-scrollbar { scrollbar-width: none; }
+    html.custom-scrollbar::-webkit-scrollbar { width: 0; display: none; }
+    #scrollbar { position: fixed; top: 0; right: 0; width: 10px; height: 100vh; z-index: 250; }
+    #scrollbar .sb-thumb {
+      position: absolute; top: 0; right: 0;
+      width: 10px; height: 80px;
+      border-radius: 5px;
+      background: #2a2a2a;
+      transition: background var(--transition);
+    }
+    #scrollbar:hover .sb-thumb { background: var(--text); }
+
+    /* custom cursor (enabled via JS on fine pointers only) */
+    html.custom-cursor, html.custom-cursor a, html.custom-cursor button { cursor: none; }
+    #cursor-dot, #cursor-ring {
+      position: fixed; top: 0; left: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 400;
+      display: none;
+    }
+    html.custom-cursor #cursor-dot { display: block; }
+    html.custom-cursor #cursor-ring { display: flex; }
+    #cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      transition: opacity 0.2s ease;
+    }
+    #cursor-ring {
+      width: 34px; height: 34px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--accent);
+      opacity: 0.55;
+      transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+    }
+    #cursor-ring.hovering { width: 58px; height: 58px; opacity: 1; }
+    #cursor-ring.labeled {
+      width: 76px; height: 76px;
+      opacity: 1;
+      background: rgba(10, 10, 10, 0.85);
+    }
+    #cursor-ring.clicking { width: 22px; height: 22px; opacity: 0.9; }
+    #cursor-label {
+      font-family: var(--mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    #cursor-ring.labeled #cursor-label { opacity: 1; }
+    html.cursor-off #cursor-dot, html.cursor-off #cursor-ring { opacity: 0; }
+
+    /* intro loader */
+    #loader {
+      position: fixed; inset: 0;
+      z-index: 1000;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    #loader.done { transform: translateY(-100%); }
+    .loader-text {
+      font-family: var(--mono);
+      font-size: 1rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+    }
+    .loader-text::after {
+      content: '▮';
+      margin-left: 0.5em;
+      color: var(--accent);
+      animation: blink 1.2s steps(1) infinite;
+    }
+
     /* film grain overlay */
     body::after {
       content: '';
-      position: fixed; inset: 0;
+      position: fixed; top: -100%; left: -100%;
+      width: 300%; height: 300%;
       z-index: 200;
       pointer-events: none;
-      opacity: 0.04;
+      opacity: 0.05;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainShift 0.9s steps(6) infinite;
+    }
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      20%      { transform: translate(-3%, 2%); }
+      40%      { transform: translate(2%, -3%); }
+      60%      { transform: translate(-2%, -2%); }
+      80%      { transform: translate(3%, 3%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::after { animation: none; }
+      #loader { transition: none; }
     }
 
     /* vignette */
@@ -105,8 +202,8 @@ $year = date("Y");
     #progress {
       position: fixed; top: 0; left: 0;
       height: 2px; width: 0;
-      background: var(--text);
-      box-shadow: 0 0 8px var(--glow);
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
       z-index: 300;
     }
 
@@ -133,7 +230,7 @@ $year = date("Y");
       color: var(--muted);
       transition: color var(--transition);
     }
-    .nav-back:hover { color: var(--text); }
+    .nav-back:hover { color: var(--accent); }
 
     header.page-head {
       position: relative;
@@ -172,7 +269,7 @@ $year = date("Y");
     .section-label::after {
       content: '▮';
       margin-left: 0.5em;
-      color: var(--muted);
+      color: var(--accent);
       animation: blink 1.2s steps(1) infinite;
     }
     @keyframes blink { 50% { opacity: 0; } }
@@ -207,15 +304,28 @@ $year = date("Y");
 
     .rows { border-top: 1px solid var(--border); }
     .row {
+      position: relative;
+      overflow: hidden;
       display: grid;
-      grid-template-columns: 4rem 2fr 1fr auto 3rem;
+      grid-template-columns: 4rem 2fr auto 3rem;
       gap: 2rem;
       align-items: center;
       padding: 2rem 1rem;
       border-bottom: 1px solid var(--border);
-      transition: background var(--transition), color var(--transition);
+      transition: color var(--transition);
     }
-    a.row:hover { background: var(--text); color: var(--bg); }
+    .row::before {
+      content: '';
+      position: absolute; inset: 0;
+      z-index: 0;
+      background: var(--text);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .row > * { position: relative; z-index: 1; }
+    a.row:hover::before { transform: scaleX(1); }
+    a.row:hover { color: var(--bg); }
     .row-num { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); transition: color var(--transition); }
     .row-title { display: block; font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 500; letter-spacing: -0.01em; margin-bottom: 0.4rem; }
     .row-desc { display: block; color: var(--muted); font-size: 0.9rem; line-height: 1.6; transition: color var(--transition); }
@@ -257,16 +367,22 @@ $year = date("Y");
       section { padding: 4rem 1.5rem 5rem; }
       .row { grid-template-columns: 1fr; gap: 0.6rem; padding: 1.8rem 0.5rem; }
       .row-arrow { display: none; }
+      #scrollbar { display: none; }
       footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 2rem 1.5rem; }
     }
   </style>
   <noscript>
-    <style>.reveal { opacity: 1 !important; transform: none !important; }</style>
+    <style>.reveal { opacity: 1 !important; transform: none !important; } #loader { display: none !important; }</style>
   </noscript>
 </head>
 <body>
 
+<div id="loader"><span class="loader-text">JCL</span></div>
+
 <div id="progress"></div>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"><span id="cursor-label"></span></div>
+<div id="scrollbar"><div class="sb-thumb"></div></div>
 
 <nav>
   <a class="nav-logo" href="index.php"><img class="nav-logo-img" src="logo.svg" alt="JCL"><span>— demos</span></a>
@@ -295,7 +411,7 @@ $year = date("Y");
 <section>
   <div class="rows reveal">
     <?php foreach ($demos as $i => $demo): ?>
-      <a href="<?= htmlspecialchars($demo['link']) ?>" class="row" target="_blank" rel="noopener">
+      <a href="<?= htmlspecialchars($demo['link']) ?>" class="row" target="_blank" rel="noopener" data-cursor="open">
         <span class="row-num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
         <span>
           <span class="row-title"><?= htmlspecialchars($demo['title']) ?></span>
@@ -326,9 +442,81 @@ $year = date("Y");
       const half = tracks[0].scrollWidth / 2;
       off -= 0.6 + Math.min(Math.abs(vel) * 0.2, 8);
       if (half > 0 && off <= -half) off += half;
-      tracks.forEach(t => { t.style.transform = 'translateX(' + off + 'px)'; });
+      const skew = Math.max(-8, Math.min(8, vel * 0.4));
+      tracks.forEach(t => { t.style.transform = 'translateX(' + off + 'px) skewX(' + skew + 'deg)'; });
       requestAnimationFrame(tick);
     })();
+  }
+
+  // Intro loader — wipe away shortly after load
+  const loader = document.getElementById('loader');
+  if (loader) {
+    document.body.style.overflow = 'hidden';
+    const dismissLoader = () => {
+      loader.classList.add('done');
+      document.body.style.overflow = '';
+      setTimeout(() => loader.remove(), 900);
+    };
+    if (document.readyState === 'complete') setTimeout(dismissLoader, 400);
+    else window.addEventListener('load', () => setTimeout(dismissLoader, 400));
+  }
+
+  // Custom cursor — dot follows instantly, ring trails/stretches with speed
+  // (trailing disabled under reduced motion), label over data-cursor elements, click pulse
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.documentElement.classList.add('custom-cursor');
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    const label = document.getElementById('cursor-label');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my;
+    window.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px';
+      dot.style.top = my + 'px';
+      if (reduceMotion) {
+        ring.style.left = mx + 'px';
+        ring.style.top = my + 'px';
+      }
+    }, { passive: true });
+    if (!reduceMotion) {
+      (function cursorTick() {
+        const dx = mx - rx, dy = my - ry;
+        rx += dx * 0.18;
+        ry += dy * 0.18;
+        ring.style.left = rx + 'px';
+        ring.style.top = ry + 'px';
+        const speed = Math.min(Math.sqrt(dx * dx + dy * dy), 40);
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        const stretch = 1 + speed * 0.006;
+        ring.style.transform = 'translate(-50%, -50%) rotate(' + ang + 'deg) scale(' + stretch + ', ' + (2 - stretch) + ')';
+        requestAnimationFrame(cursorTick);
+      })();
+    }
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        const text = el.getAttribute('data-cursor');
+        if (text) {
+          label.textContent = text;
+          ring.classList.add('labeled');
+          ring.classList.remove('hovering');
+        } else {
+          ring.classList.add('hovering');
+          ring.classList.remove('labeled');
+        }
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.classList.remove('hovering');
+        ring.classList.remove('labeled');
+      });
+    });
+    window.addEventListener('mousedown', () => ring.classList.add('clicking'));
+    window.addEventListener('mouseup', () => ring.classList.remove('clicking'));
+    // hide when the pointer leaves the window or enters an iframe (e.g. SoundCloud player)
+    document.addEventListener('mouseleave', () => document.documentElement.classList.add('cursor-off'));
+    document.addEventListener('mouseenter', () => document.documentElement.classList.remove('cursor-off'));
+    window.addEventListener('blur', () => document.documentElement.classList.add('cursor-off'));
+    window.addEventListener('focus', () => document.documentElement.classList.remove('cursor-off'));
   }
 
   const observer = new IntersectionObserver((entries) => {
@@ -343,12 +531,28 @@ $year = date("Y");
 
   const sliders = document.querySelectorAll('[data-slide]');
   const progressEl = document.getElementById('progress');
+
+  // Custom scrollbar (desktop only — mobile keeps touch/overlay scrolling)
+  const sbThumb = document.querySelector('#scrollbar .sb-thumb');
+  if (sbThumb && window.matchMedia('(min-width: 901px)').matches) {
+    document.documentElement.classList.add('custom-scrollbar');
+  }
+  function sbUpdate() {
+    if (!sbThumb) return;
+    const doc = document.documentElement;
+    const vh = window.innerHeight;
+    const max = doc.scrollHeight - vh;
+    const h = max > 0 ? Math.max(48, vh * (vh / doc.scrollHeight)) : vh;
+    sbThumb.style.height = h + 'px';
+    sbThumb.style.top = (max > 0 ? (window.scrollY / max) * (vh - h) : 0) + 'px';
+  }
   function update() {
     const vh = window.innerHeight;
     if (progressEl) {
       const max = document.documentElement.scrollHeight - vh;
       progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
     }
+    sbUpdate();
     sliders.forEach(el => {
       const r = el.getBoundingClientRect();
       let p = (vh - r.top) / (vh + r.height);
