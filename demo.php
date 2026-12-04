@@ -8,10 +8,10 @@ $site_url = "http://localhost:8000";
 // link:   SoundCloud secret link works fine for private WIP tracks
 $demos = [
     [
-        "title"       => "TODO — Demo 1",
+        "title"       => "bachata_2",
         "status"      => "WIP",
-        "description" => "Something to take of for your journey, again heavy percussions but a lead that will pierce your heart, this was meant to make your night hit harder.",
-        "link"        => "TODO — SoundCloud (secret) link",
+        "description" => "Work in progress — bachata project exported from FL Studio, shared via secret link.",
+        "link"        => "https://soundcloud.com/quintu-17059766/bachata_2/s-Ax3oAOpkPRI",
     ],
     [
         "title"       => "TODO — Demo 2",
