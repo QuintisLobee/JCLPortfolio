@@ -34,11 +34,11 @@ $career = [
 //          Works with secret/unlisted links. Leave "" to skip the embed.
 $tracks = [
     [
-        "title"       => "TODO — Track 1",
-        "description" => "Genre, vibe and what you did on it, in one or two sentences.",
-        "tags"        => ["TODO — genre"],
-        "link"        => "TODO — SoundCloud / YouTube / Spotify link",
-        "embed"       => "",
+        "title"       => "Scratchmastah (Free DL)",
+        "description" => "Latest posted cut — hard schranz/techno, free download on SoundCloud.",
+        "tags"        => ["Schranz", "Techno", "Free DL"],
+        "link"        => "https://soundcloud.com/quintu-17059766/scratchmastahfree-dl",
+        "embed"       => "https://soundcloud.com/quintu-17059766/scratchmastahfree-dl",
     ],
     [
         "title"       => "TODO — Track 2",
@@ -58,9 +58,9 @@ $tracks = [
 
 $marquee_items = ["JCL", "Music", "Fashion", "Beats", "Sound design", "Tech"];
 
-// Hide the Music section (and its nav link) until real tracks are filled in
-// above — set to true once the $tracks slots are no longer TODO.
-$show_music = false;
+// Show the Music section (and its nav link). Track rows whose title still
+// starts with "TODO" are skipped below, so slots can be filled in gradually.
+$show_music = true;
 
 $year = date("Y");
 ?>
@@ -884,10 +884,11 @@ $year = date("Y");
       <h2 class="section-title">Selected<br><span class="outline">tracks.</span></h2>
     </div>
     <div class="rows reveal">
-      <?php foreach ($tracks as $i => $track): ?>
+      <?php $n = 0; foreach ($tracks as $track): ?>
+        <?php if (strpos($track['title'], 'TODO') === 0) continue; $n++; ?>
         <div class="track">
           <a href="<?= htmlspecialchars($track['link']) ?>" class="row project-row" target="_blank" rel="noopener" data-cursor="open">
-            <span class="row-num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
+            <span class="row-num"><?= str_pad($n, 2, '0', STR_PAD_LEFT) ?></span>
             <span class="project-main">
               <span class="row-title"><?= htmlspecialchars($track['title']) ?></span>
               <span class="row-desc"><?= htmlspecialchars($track['description']) ?></span>
