@@ -410,9 +410,10 @@ $year = date("Y");
 
 <section>
   <div class="rows reveal">
-    <?php foreach ($demos as $i => $demo): ?>
+    <?php $n = 0; foreach ($demos as $demo): ?>
+      <?php if (strpos($demo['title'], 'TODO') === 0) continue; $n++; ?>
       <a href="<?= htmlspecialchars($demo['link']) ?>" class="row" target="_blank" rel="noopener" data-cursor="open">
-        <span class="row-num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
+        <span class="row-num"><?= str_pad($n, 2, '0', STR_PAD_LEFT) ?></span>
         <span>
           <span class="row-title"><?= htmlspecialchars($demo['title']) ?></span>
           <span class="row-desc"><?= htmlspecialchars($demo['description']) ?></span>
@@ -421,6 +422,9 @@ $year = date("Y");
         <span class="row-arrow">→</span>
       </a>
     <?php endforeach; ?>
+    <?php if ($n === 0): ?>
+      <p style="padding:2rem 1rem; color:var(--muted); font-family:var(--mono); font-size:0.78rem; letter-spacing:0.1em;">// no demos posted yet — new WIP drops land here first</p>
+    <?php endif; ?>
   </div>
 </section>
 
