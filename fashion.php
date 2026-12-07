@@ -1,8 +1,11 @@
 <?php
 // ── Fashion page configuration — edit these to personalize ───────────
 $name = "JCL";
-// TODO — set this to your public URL after hosting
-$site_url = "http://localhost:8000";
+// Public URL — auto-detected from the request when hosted, so og:url/og:image
+// are correct without editing. To pin a fixed URL instead, set it directly:
+// $site_url = "https://yourname.infinityfreeapp.com";
+$site_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http')
+          . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost:8000');
 
 // 3 fits per month. Put photos in an images/ folder, e.g. "images/fit1.jpg"
 $outfits = [
@@ -45,7 +48,7 @@ $year = date("Y");
   <meta property="og:title" content="<?= htmlspecialchars($name) ?> — Fashion" />
   <meta property="og:description" content="Favorite outfit combinations — 3 fits a month." />
   <meta property="og:url" content="<?= htmlspecialchars($site_url) ?>/fashion.php" />
-  <meta property="og:image" content="<?= htmlspecialchars($site_url) ?>/og-image.svg" />
+  <meta property="og:image" content="<?= htmlspecialchars($site_url) ?>/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <title><?= htmlspecialchars($name) ?> — Fashion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">

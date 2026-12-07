@@ -1,0 +1,11 @@
+# Security headers for the portfolio (Apache). If the host doesn't read
+# .htaccess (e.g. nginx), move these into the server config.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Inline <script>/<style> are used, and Google Fonts + the SoundCloud player
+  # are the only external resources, so the policy below allows exactly those.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i1.sndcdn.com; frame-src https://w.soundcloud.com; connect-src 'self' https://api.soundcloud.com"
+</IfModule>

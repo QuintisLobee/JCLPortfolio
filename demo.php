@@ -1,8 +1,11 @@
 <?php
 // ── Demo / WIP page configuration — edit these to personalize ────────
 $name = "JCL";
-// TODO — set this to your public URL after hosting
-$site_url = "http://localhost:8000";
+// Public URL — auto-detected from the request when hosted, so og:url/og:image
+// are correct without editing. To pin a fixed URL instead, set it directly:
+// $site_url = "https://yourname.infinityfreeapp.com";
+$site_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http')
+          . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost:8000');
 
 // status: e.g. "idea", "WIP", "almost done"
 // link:   SoundCloud secret link works fine for private WIP tracks
@@ -10,7 +13,7 @@ $demos = [
     [
         "title"       => "bachata_2",
         "status"      => "WIP",
-        "description" => "Work in progress — bachata project exported from FL Studio, shared via secret link.",
+        "description" => "Work in progress — Bachata, this is a schranz song im working on but it's not quite ready yet.",
         "link"        => "https://soundcloud.com/quintu-17059766/bachata_2/s-Ax3oAOpkPRI",
     ],
     [
@@ -43,7 +46,7 @@ $year = date("Y");
   <meta property="og:title" content="<?= htmlspecialchars($name) ?> — Demos & WIP" />
   <meta property="og:description" content="Tracks and projects in progress by <?= htmlspecialchars($name) ?>." />
   <meta property="og:url" content="<?= htmlspecialchars($site_url) ?>/demo.php" />
-  <meta property="og:image" content="<?= htmlspecialchars($site_url) ?>/og-image.svg" />
+  <meta property="og:image" content="<?= htmlspecialchars($site_url) ?>/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <title><?= htmlspecialchars($name) ?> — Demos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
