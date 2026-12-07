@@ -989,12 +989,15 @@ $year = date("Y");
   if (loader) {
     document.body.style.overflow = 'hidden';
     const dismissLoader = () => {
+      if (loader.classList.contains('done')) return;
       loader.classList.add('done');
       document.body.style.overflow = '';
       setTimeout(() => loader.remove(), 900);
     };
     if (document.readyState === 'complete') setTimeout(dismissLoader, 400);
     else window.addEventListener('load', () => setTimeout(dismissLoader, 400));
+    // max wait — never keep the page hidden behind slow fonts/embeds
+    setTimeout(dismissLoader, 1500);
   }
 
   // Custom cursor — dot follows instantly, ring trails/stretches with speed

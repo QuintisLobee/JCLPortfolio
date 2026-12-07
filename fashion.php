@@ -26,7 +26,7 @@ $outfits = [
     [
         "title"       => "All black everything",
         "month"       => "November 2026",
-        "description" => "Feel like winter isnt finished without an all black fit. Shirt by archivis, pants by RMB, and some accessories to top it off.",
+        "description" => "Feel like winter isn't finished without an all black fit. Shirt by archivis, pants by RMB, and some accessories to top it off.",
         "image"       => "images/fit3.jpg",
         "link"        => "https://www.instagram.com/quintisjcl/",
     ],
@@ -342,6 +342,8 @@ $year = date("Y");
     }
     .fit-img-empty { background: var(--surface, #101010); }
     a.row:hover .fit-img { filter: none; transform: scale(1.08); }
+    /* touch screens have no hover — show photos in colour there */
+    @media (hover: none) { .fit-img { filter: none; } }
     .row-title { display: block; font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 500; letter-spacing: -0.01em; margin-bottom: 0.4rem; }
     .row-desc { display: block; color: var(--muted); font-size: 0.9rem; line-height: 1.6; transition: color var(--transition); }
     a.row:hover .row-num, a.row:hover .row-desc { color: var(--bg); }
@@ -475,12 +477,15 @@ $year = date("Y");
   if (loader) {
     document.body.style.overflow = 'hidden';
     const dismissLoader = () => {
+      if (loader.classList.contains('done')) return;
       loader.classList.add('done');
       document.body.style.overflow = '';
       setTimeout(() => loader.remove(), 900);
     };
     if (document.readyState === 'complete') setTimeout(dismissLoader, 400);
     else window.addEventListener('load', () => setTimeout(dismissLoader, 400));
+    // max wait — never keep the page hidden behind slow fonts/embeds
+    setTimeout(dismissLoader, 1500);
   }
 
   // Custom cursor — dot follows instantly, ring trails/stretches with speed

@@ -13,7 +13,7 @@ $demos = [
     [
         "title"       => "bachata_2",
         "status"      => "WIP",
-        "description" => "Work in progress — Bachata, this is a schranz song im working on but it's not quite ready yet.",
+        "description" => "A schranz track I'm working on — not quite ready yet.",
         "link"        => "https://soundcloud.com/quintu-17059766/bachata_2/s-Ax3oAOpkPRI",
     ],
     [
@@ -348,6 +348,17 @@ $year = date("Y");
     .row-arrow { font-size: 1.4rem; text-align: right; transition: transform var(--transition); }
     a.row:hover .row-arrow { transform: translateX(6px); }
 
+    /* SoundCloud player under a demo row (secret links work too) */
+    .track-embed {
+      width: 100%; height: 120px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+      background: #101010;
+      box-shadow: 0 0 24px rgba(244, 244, 242, 0.08);
+      margin-bottom: 0.5rem;
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 2rem 4rem;
@@ -415,15 +426,21 @@ $year = date("Y");
   <div class="rows reveal">
     <?php $n = 0; foreach ($demos as $demo): ?>
       <?php if (strpos($demo['title'], 'TODO') === 0) continue; $n++; ?>
-      <a href="<?= htmlspecialchars($demo['link']) ?>" class="row" target="_blank" rel="noopener" data-cursor="open">
-        <span class="row-num"><?= str_pad($n, 2, '0', STR_PAD_LEFT) ?></span>
-        <span>
-          <span class="row-title"><?= htmlspecialchars($demo['title']) ?></span>
-          <span class="row-desc"><?= htmlspecialchars($demo['description']) ?></span>
-        </span>
-        <span class="status-tag"><?= htmlspecialchars($demo['status']) ?></span>
-        <span class="row-arrow">→</span>
-      </a>
+      <div class="track">
+        <a href="<?= htmlspecialchars($demo['link']) ?>" class="row" target="_blank" rel="noopener" data-cursor="open">
+          <span class="row-num"><?= str_pad($n, 2, '0', STR_PAD_LEFT) ?></span>
+          <span>
+            <span class="row-title"><?= htmlspecialchars($demo['title']) ?></span>
+            <span class="row-desc"><?= htmlspecialchars($demo['description']) ?></span>
+          </span>
+          <span class="status-tag"><?= htmlspecialchars($demo['status']) ?></span>
+          <span class="row-arrow">→</span>
+        </a>
+        <?php if (strpos($demo['link'], 'https://soundcloud.com/') === 0): ?>
+          <?php $embed_src = 'https://w.soundcloud.com/player/?url=' . urlencode($demo['link']) . '&color=%23f4f4f2&hide_related=true&show_comments=false&show_user=false&show_reposts=false&visual=false'; ?>
+          <iframe class="track-embed" src="<?= htmlspecialchars($embed_src) ?>" title="<?= htmlspecialchars($demo['title']) ?> — player" loading="lazy" scrolling="no" frameborder="no" allow="autoplay"></iframe>
+        <?php endif; ?>
+      </div>
     <?php endforeach; ?>
     <?php if ($n === 0): ?>
       <p style="padding:2rem 1rem; color:var(--muted); font-family:var(--mono); font-size:0.78rem; letter-spacing:0.1em;">// no demos posted yet — new WIP drops land here first</p>
@@ -460,12 +477,15 @@ $year = date("Y");
   if (loader) {
     document.body.style.overflow = 'hidden';
     const dismissLoader = () => {
+      if (loader.classList.contains('done')) return;
       loader.classList.add('done');
       document.body.style.overflow = '';
       setTimeout(() => loader.remove(), 900);
     };
     if (document.readyState === 'complete') setTimeout(dismissLoader, 400);
     else window.addEventListener('load', () => setTimeout(dismissLoader, 400));
+    // max wait — never keep the page hidden behind slow fonts/embeds
+    setTimeout(dismissLoader, 1500);
   }
 
   // Custom cursor — dot follows instantly, ring trails/stretches with speed
