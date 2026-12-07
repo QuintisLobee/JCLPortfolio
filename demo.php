@@ -17,10 +17,10 @@ $demos = [
         "link"        => "https://soundcloud.com/quintu-17059766/bachata_2/s-Ax3oAOpkPRI",
     ],
     [
-        "title"       => "TODO — Demo 2",
+        "title"       => "crashout",
         "status"      => "WIP",
-        "description" => "heavy percussions with a nice groove to the kick, i wanted to make this track to prove people that techno still has groove to it.",
-        "link"        => "TODO — SoundCloud (secret) link",
+        "description" => "Work in progress — shared via SoundCloud secret link.",
+        "link"        => "https://soundcloud.com/quintu-17059766/crashout/s-x6h67N6g0wI",
     ],
     [
         "title"       => "TODO — Demo 3",
